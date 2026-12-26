@@ -1,0 +1,56 @@
+// 旅の土地。main=本すじの順 lv=[はじめ,おわり] near=寄り道が開く本すじ ll=[経度,緯度] pal=景色の色
+// 景色と生き物の出どころは docs/出典.md
+export const LANDS=[
+ {id:'jp',t:'main',name:'日本',sub:'桜と霧の島',el:'風',lv:[2,8],ll:[138,36],scene:'sakura'},
+ {id:'s1',t:'sea',name:'東の海',sub:'はじめての船旅',el:'水',lv:[8,11],ll:[127,30],scene:'sea1'},
+ {id:'cn',t:'main',name:'中国',sub:'雲にうかぶ石の柱',el:'地',lv:[11,16],ll:[110.4,29.3],scene:'pillar'},
+ {id:'kh',t:'main',name:'カンボジア',sub:'大木にのまれた石の都',el:'風',lv:[16,21],ll:[104,13],scene:'jungle'},
+ {id:'s2',t:'sea',name:'インド洋',sub:'星がうつる夜の海',el:'光',lv:[21,24],ll:[75,-6],scene:'sea2'},
+ {id:'eg',t:'main',name:'エジプト',sub:'砂にうまった王の都',el:'光',lv:[24,28],ll:[31,27],scene:'desert'},
+ {id:'ro',t:'main',name:'ルーマニア',sub:'霧の森と古い城',el:'闇',lv:[28,32],ll:[25,45.6],scene:'castle'},
+ {id:'ru',t:'main',name:'ロシア',sub:'光る湖と氷の都',el:'水',lv:[32,36],ll:[107,54],scene:'taiga'},
+ {id:'is',t:'main',name:'アイスランド',sub:'火と氷とオーロラの島',el:'火',lv:[36,40],ll:[-19,65],scene:'volcano',god:'gurenshin'},
+ {id:'s3',t:'sea',name:'大西洋',sub:'嵐の海と幽霊船',el:'闇',lv:[40,43],ll:[-38,40],scene:'sea3'},
+ {id:'us',t:'main',name:'アメリカ',sub:'赤い大峡谷と雷雲',el:'風',lv:[43,47],ll:[-110,38],scene:'canyon'},
+ {id:'br',t:'main',name:'ブラジル',sub:'光るきのこの大密林',el:'闇',lv:[47,51],ll:[-56,-8],scene:'glow',god:'meidokushin'},
+ {id:'s4',t:'sea',name:'太平洋',sub:'いちばん長い船旅',el:'水',lv:[51,54],ll:[-150,-12],scene:'sea4'},
+ {id:'au',t:'main',name:'オーストラリア',sub:'サンゴの海の都',el:'水',lv:[54,58],ll:[146,-19],scene:'coral',god:'soukaishin'},
+ {id:'top',t:'top',name:'頂の大祭',sub:'雲の上の富士',el:'光',lv:[58,64],ll:[138.7,35.4],scene:'summit'},
+ {id:'in',t:'side',near:'kh',name:'インド',sub:'香辛料の市と大きな川',el:'火',lv:[20,23],ll:[79,23],scene:'india'},
+ {id:'ke',t:'side',near:'eg',name:'ケニア',sub:'どこまでも続く草原',el:'地',lv:[27,30],ll:[37.5,0],scene:'savanna'},
+ {id:'it',t:'side',near:'ro',name:'イタリア',sub:'石の円い闘技場',el:'火',lv:[31,34],ll:[12.5,42],scene:'arena'},
+ {id:'fr',t:'side',near:'ro',name:'フランス',sub:'ラベンダーとおもちゃの町',el:'光',lv:[31,34],ll:[3,46.5],scene:'toy'},
+ {id:'gb',t:'side',near:'is',name:'イギリス',sub:'霧と時計塔の町',el:'闇',lv:[39,42],ll:[-1.5,52.5],scene:'clock'},
+ {id:'ca',t:'side',near:'us',name:'カナダ',sub:'もみじの森と青い湖',el:'地',lv:[46,49],ll:[-105,56],scene:'maple'},
+ {id:'pe',t:'side',near:'br',name:'ペルー',sub:'雲の山と地上の絵',el:'光',lv:[50,53],ll:[-75,-13],scene:'andes'},
+ {id:'hw',t:'side',near:'s4',name:'ハワイ',sub:'火の山と青い波',el:'火',lv:[53,56],ll:[-156,20],scene:'island'},
+ {id:'aq',t:'post',name:'南極',sub:'氷の大陸',el:'水',lv:[66,72],ll:[20,-80],scene:'antarctic'},
+ {id:'dp',t:'post',name:'深い海の底',sub:'光のとどかない所',el:'闇',lv:[72,80],ll:[142,11],scene:'abyss'},
+];
+export const LAND=Object.fromEntries(LANDS.map(l=>[l.id,l]));
+export const MAIN=LANDS.filter(l=>['main','sea','top'].includes(l.t)).map(l=>l.id);
+// 強い相手。look=人の絵の部品(tools/build-people が組む)
+export const FOLK={
+ hayate:{name:'カザヨリ',title:'風の守り手',look:'cloak/green base/human_male boots/middle_green legs/pants_l_white body/robe_white_green hair/short_white head/feather_green hand_right/misc/fan'},
+ ganseki:{name:'ガンセキ',title:'岩の守り手',look:'base/dwarf_male boots/middle_brown legs/pants_brown body/leather_metal beard/long_black head/straw hand_right/great_mace'},
+ hasu:{name:'ハスノハ',title:'森の守り手',look:'base/elf_male boots/short_brown legs/skirt_green body/leather_green hair/long_black head/feather_white hand_right/staff_organic'},
+ teri:{name:'テリハ',title:'光の守り手',look:'cloak/yellow base/human_male#1 legs/skirt_white body/robe_white_red hair/fem_black head/crown_gold_1 hand_right/scepter'},
+ kura:{name:'クラガリ',title:'夜の守り手',look:'cloak/black base/vampire_male boots/short_purple legs/pants_black body/robe_black_red hair/long_white hand_right/misc/bone_lantern'},
+ tsura:{name:'ツララギ',title:'氷の守り手',look:'cloak/cyan base/human_male boots/long_white legs/pants_blue body/robe_white_blue hair/long_white head/hood_white_2 hand_right/staff_ring_blue'},
+ hiuchi:{name:'ヒウチ',title:'炎の守り手',look:'cloak/red base/human_male#2 boots/long_red legs/pants_red body/robe_red_gold hair/long_red head/band_red hand_right/misc/fire_red'},
+ hatata:{name:'ハタタ',title:'雷の守り手',look:'base/orc_male boots/middle_ybrown legs/pants_orange body/vest_red_2 hair/djinn_1 head/feather_yellow hand_right/hammer_3'},
+ doku:{name:'ドクダミ',title:'毒の守り手',look:'cloak/magenta base/deep_elf_male boots/middle_purple legs/pants_darkgreen body/robe_purple hair/green head/wizard_darkgreen hand_right/staff_skull'},
+ sango:{name:'サンゴロウ',title:'海の守り手',look:'cloak/blue base/merfolk_male body/shirt_hawaii hair/fem_yellow head/band_blue hand_right/trident_2'},
+ cup1:{name:'コマイ',title:'大祭 一の組',look:'base/halfling_male boots/short_red legs/pants_blue body/robe_jester head/clown_1 hand_right/misc/orb'},
+ cup2:{name:'ヒヨドリ',title:'大祭 二の組',look:'cloak/white base/human_male boots/long_white legs/skirt_blue body/robe_blue_white hair/long_yellow head/feather_blue hand_right/bow_blue'},
+ cup3:{name:'タタラ',title:'大祭 三の組',look:'base/dwarf_male boots/middle_gray legs/metal_gray body/plate_and_cloth beard/long_red head/viking_gold hand_right/hammer_new hand_left/shield_round_5'},
+ cup4:{name:'ウズマ',title:'大祭 四の組',look:'cloak/magenta base/demonspawn_red_male boots/short_purple legs/pants_black body/robe_of_night hair/long_white head/horns_2 hand_right/staff_evil'},
+ cup5:{name:'ソラガネ',title:'前の優勝者',look:'cloak/white base/demigod_male boots/blue_gold legs/leg_armor_4 body/armor_blue_gold hair/short_white head/crown_gold_3 hand_right/artefact/singing_sword hand_left/lshield_gold'},
+ shop:{name:'店の人',look:'base/human_male boots/short_brown legs/pants_brown body/shirt_vest hair/short_red head/bandana_ybrown'},
+ kid:{name:'男の子',look:'base/halfling_male boots/short_brown legs/pants_short_brown body/shirt_check hair/short_black'},
+ girl:{name:'女の子',look:'base/halfling_male boots/short_red legs/skirt_red body/shirt_white_1 hair/pigtails_brown'},
+ old:{name:'おじいさん',look:'cloak/brown base/human_male legs/pants_darkgreen body/robe_brown beard/long_white hair/short_white hand_right/staff_plain'},
+ captain:{name:'船長',look:'base/human_male#1 boots/long_red legs/pants_black body/coat_red beard/short_black head/hat_black hand_right/hook'},
+ sage:{name:'モンじい',title:'旅の先生',look:'cloak/blue base/human_male boots/middle_gold legs/pants_l_white body/robe_blue beard/long_white hair/long_white head/wizard_blue hand_right/staff_mage'},
+};
+// ねがいごと: 町の人が見たがっている子(want は gen で決まる)
