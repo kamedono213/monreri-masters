@@ -1,6 +1,6 @@
 // 旅の記録と、できる事。画面はここをよぶだけ(自動の旅も同じ物を使う)
 import{MONS}from'./mons.js';import{LANDS,LAND,MAIN}from'./lands.js';import{GUARD,SEABOSS,GODF,CUP,GIFT,POSTB}from'./teams.js';
-import{MON,make,gain,foeXp,stats,child,births,canBreed,setUid,autoEq,clamp,uid,learn,BREEDLV}from'./calc.js';import{SKILL}from'./skills.js';
+import{MON,make,gain,foeXp,stats,child,births,canBreed,setUid,autoEq,clamp,uid,learn,BREEDLV,scoutRate,scoutParts}from'./calc.js';import{Fight}from'./fight.js';import{SKILL}from'./skills.js';
 export const BOXMAX=150,AREAS={main:3,side:2,post:3,top:1},LAMPS={main:3,side:3,post:4},SEALEN=5;
 export const ITEMS={herb:{name:'きず薬',price:40,tx:'1体の体力を回復'},herball:{name:'みんなの薬',price:140,tx:'みんなの体力を回復'},bell:{name:'めざめの鈴',price:160,tx:'たおれた子を起こす'},treat:{name:'ごちそう',price:90,tx:'スカウトの光がふえる'}};
 export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,start:null,party:[],box:{},n:1,gold:120,items:{herb:3,herball:0,bell:1,treat:2},seen:{},got:{},born:{},land:'jp',town:'jp',prog:{},crest:[],gods:[],cup:0,clear:0,ach:{},st:{bat:0,win:0,lose:0,sc:0,try:0,br:0,all:0,box:0,sec:0},shadow:{},told:{},set:{spd:1,bgm:.5,se:.8,turn:30,seat:0}});
@@ -47,6 +47,14 @@ export function reward(f,kind,id,ar){const r={xp:[],gold:0,join:[]};S.st.bat++;f
  if(kind==='shadow'){save();return r}
  const own=party(),base=f.F.map(q=>q.m0);for(const m of Object.values(S.box)){const inP=S.party.includes(m.u);if(r.join.includes(m))continue;const x=base.reduce((a,q)=>a+foeXp(q,m.lv),0)*(inP?1:1/3),lv0=m.lv,g=gain(m,x);if(inP)r.xp.push({u:m.u,x:Math.round(x),lv0,lv:m.lv,sk:g.sk})}
  r.gold=Math.round(base.reduce((a,m)=>a+4+m.lv*1.6,0)*(f.o.boss?3:1));S.gold+=r.gold;advance(kind,id,ar,r);save();return r}
+// ---- 歩いたままの戦いとスカウト。計算も ごほうびも、いつものバトルと同じ物を おまかせで回す
+const autoRun=(F,o={})=>{const f=new Fight(party(),F,{kind:'wild',scout:1,...o}),ev=[];while(!f.over&&f.turn<40)ev.push(...f.round());if(!f.over)f.over='lose';return{f,ev}};
+export const fieldTry=F=>autoRun(F).f.over==='win';
+export function fieldFight(F,id,ar){const q=autoRun(F);return{...q,r:reward(q.f,'wild',id,ar)}}
+const f1=F=>new Fight(party(),F,{kind:'wild',scout:1});
+export const fieldRate=(F,treat)=>{const f=f1(F);return scoutParts(f.P,f.F[0],{treat})};
+// 先頭の子に、1回だけ声をかける。失敗したら その子はおこる(いつものバトルを始めても、おこったまま)
+export function fieldScout(F,id,ar,treat,rnd=Math.random){if(F[0].mad||full())return null;const f=f1(F),T=f.F[0],o={treat:treat&&S.items.treat>0?1:0};if(o.treat)S.items.treat--;const rate=scoutRate(f.P,T,o),parts=scoutParts(f.P,T,o),ok=rnd()<rate;let r=null;if(ok){T.gone=1;T.hp=0;f.got=T;f.gots=[T.m0];if(F.length===1)f.over='win';r=reward(f,'wild',id,ar)}else{F[0].mad=1;save()}return{ok,rate,parts,r}}
 export function advance(kind,id,ar,r={}){const p=prog(id in LAND?id:'jp'),l=LAND[id];if(kind==='wild'&&l.t!=='sea')p.lamp[ar-1]=Math.min(LAMPS[l.t]||3,(p.lamp[ar-1]||0)+1);
  if(kind==='wild'&&l.t==='sea')p.sea=Math.min(SEALEN,p.sea+1);if(kind==='guard'&&!p.boss){if(!S.crest.includes(id))S.crest.push(id);if(!GODF[id])p.boss=1;else p.g1=1;r.crest=id}if(kind==='god'){if(!S.gods.includes(id))S.gods.push(id);p.boss=1;r.god=id}if(kind==='sea'||kind==='post'){r.first=!p.boss;p.boss=1}
  if(kind==='sp'&&S.got[special(id).id])p.sp=1;if(kind==='cup'){S.cup=Math.max(S.cup,ar+1);if(ar===4){if(!S.clear){S.clear=1;r.clear=1}prog('top').boss=1}}}
