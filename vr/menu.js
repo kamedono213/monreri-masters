@@ -1,6 +1,6 @@
 // メニューの板: なかま・図鑑・地図・どうぐ・じっせき・せってい・ほぞん
 import{THREE,V,UI,HC,se,music,buzz,cl,Panel,text,rr,openPanel,closePanel,front,app,lift,panels,rig,CR,scene,oops,headYaw}from'./base.js';
-import{creature,loadAll,card}from'./creature.js';import{artOf,got as artGot}from'./vox.js';import{elem,skIcon,item as itemIcon,mon as monIcon,bar,hpCol,pip}from'./icons.js';import{bookI}from'./icons.js';
+import{creature,loadAll,card}from'./creature.js';import{url}from'./imgv.js';import{artOf,got as artGot}from'./vox.js';import{elem,skIcon,item as itemIcon,mon as monIcon,bar,hpCol,pip}from'./icons.js';import{bookI}from'./icons.js';
 import*as G from'../core/game.js';import{MON,KNAME,stats,need,births,rk}from'../core/calc.js';import{LIBS,shelfOf,onShelf,recSeen,readN,books,book}from'../core/books.js';import{spread,pager}from'./library.js';import{MONS}from'../core/mons.js';import{LANDS,LAND,MAIN}from'../core/lands.js';import{SKILL,skillOf}from'../core/skills.js';import{ask,toast}from'./field.js';import*as K from'../save.js';
 const ELS=['火','水','地','風','光','闇'];
 export const applySeat=()=>{lift.position.y=[0,.25,.45][G.S.set.seat||0]};
@@ -54,7 +54,7 @@ export function openMenu(ev,page='home',arg){if(ME)return closeMenu();const p=ne
 export function closeMenu(){if(!ME)return;const m=ME;ME=null;m.free();closePanel(m.p);app.stage?.onMenu?.()}
 export const menuTick=t=>ME?.tick(t),menuDbg=()=>ME;
 const EC1=a=>({火:'#ff7a3c',水:'#4db4ff',地:'#c89a5a',風:'#5fd08a',光:'#ffe27a',闇:'#a878f0'})[a];
-let GI=null;const globeImg=p=>{if(GI)return GI.ok?GI:null;GI=new Image();GI.onload=()=>{GI.ok=1;p.draw()};GI.src='img/globe.png?v='+window.VRV;return null};
+let GI=null;const globeImg=p=>{if(GI)return GI.ok?GI:null;GI=new Image();GI.onload=()=>{GI.ok=1;p.draw()};GI.src=url('img/globe.png');return null};
 // 配合の決まりを絵で: 土台の子 ＋ 相手のしゅるい
 export function recipe(c,m,x,y,p,hint,kn){const[a,b]=m.rec,g=b.match(/^(火|水|地|風|光|闇|[a-z]+?)(\d?)$/),ok=kn||S().seen[a]||S().got[a];c.save();if(!kn&&!S().got[a])c.filter='brightness(0) drop-shadow(0 0 2px #b9aed8)';if(ok)monIcon(c,a,x,y,170);c.restore();if(!ok)text(c,'？',x+85,y+30,{size:80,ruby:false,align:'center',color:'#6f60a0'});text(c,kn||S().got[a]?MON[a].name:'？？？',x+85,y+164,{size:24,align:'center',maxW:330});text(c,'＋',x+235,y+44,{size:60,ruby:false,align:'center'});if(hint)return text(c,'？',x+370,y+10,{size:110,ruby:false,align:'center',color:'#ffd46a'});if(ELS.includes(g[1]))elem(c,g[1],x+370,y+76,58);else text(c,KNAME[g[1]],x+370,y+20,{size:52,align:'center',color:'#ffd46a'});if(g[2])text(c,rk(g[2])+' から上',x+370,y+150,{size:26,align:'center',color:'#ffd46a'})}
 function ico(c,k,x,y,r){c.save();c.translate(x,y);c.lineWidth=r*.16;c.lineCap=c.lineJoin='round';c.strokeStyle='#ffe6a0';c.fillStyle='#ffe6a0';const L=(...a)=>{c.beginPath();a.forEach(([u,v],i)=>i?c.lineTo(u*r,v*r):c.moveTo(u*r,v*r));c.stroke()},O=(u,v,q,f)=>{c.beginPath();c.arc(u*r,v*r,q*r,0,7);f?c.fill():c.stroke()};
