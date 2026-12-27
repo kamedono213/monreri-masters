@@ -1,7 +1,7 @@
 // 入口: VRのはじまりと終わり、毎コマのくり返し、場面のつながり
 import{THREE,app,scene,cam,rig,hands,readHands,readHead,sticks,UI,HC,HF,headYaw,go,pointAll,goBack,panels,closePanel,se,music,musicOn,musicOff,CR,oops,put,moving,fadeTo}from'./base.js';
 import*as G from'../core/game.js';import{LAND}from'../core/lands.js';import{MON}from'../core/calc.js';import{TALK,CUPT}from'../core/talk.js';import*as K from'../save.js';
-import{battle}from'./battle.js';import{field,say,toast,hint}from'./field.js';import*as Sc from'./scenes.js';import{shelf,forkAsk}from'./shelf.js';import{openMenu,closeMenu,menuOpen,menuTick,menuDbg,applySeat}from'./menu.js';
+import{battle}from'./battle.js';import{field,say,toast,hint}from'./field.js';import*as Sc from'./scenes.js';import{library}from'./library.js';import{shelf,forkAsk}from'./shelf.js';import{openMenu,closeMenu,menuOpen,menuTick,menuDbg,applySeat}from'./menu.js';
 const $=q=>document.querySelector(q),Q=new URLSearchParams(location.search),R=app.R,S=()=>G.S;$('#xr').append(R.domElement);
 // ======== 場面のつながり
 const AQ=[];let aq=false;const ach=async()=>{AQ.push(...G.checkAch());if(aq)return;aq=true;try{while(AQ.length){await UI.wait(600);if(moving||app.stage?.name==='battle'||panels.some(p=>p.modal))continue;const n=AQ.splice(0,AQ.length>2?99:1);se('lv');toast('★ じっせき　'+(n.length>1?n.length+'こ たっせい！':n[0]),2000,'#7affd0');await UI.wait(1700)}}finally{aq=false}};
@@ -10,7 +10,7 @@ export const ev={ach,
  shelf(){AQ.length=0;K.play(false);return go(()=>shelf(ev))},
  async enter(k){if(k?!K.use(k):!K.blank())return'ng';applySeat();music();if(k&&S().id){const r=await Promise.race([K.pull(),new Promise(q=>setTimeout(()=>q('late'),6000))]);if(!app.ses)return'back';if(r==='fork'){const f=K.st.fork,i=f?await forkAsk(f):-1;if(i<0)return'back';const q=await K.choose(i===1);if(!app.ses)return'back';if(q!=='ok')return'net'}}if(K.curKey()!==k&&k)return'back';K.play(true);applySeat();music();await start();return'ok'},
  area(id,ar,o={}){const l=LAND[id];if(l.t==='sea')return ev.sea(id);const first=!S().prog[id];if(ar)G.go(id,ar);else{S().land=id;G.prog(id);if(['main','side'].includes(l.t))S().town=id;G.save()}return go(()=>field(id,ar,ev,{title:o.title||first||ar===0&&o.title,...o})).then(st=>{ach();return st})},
- sea:(id,o)=>go(()=>Sc.sea(id,ev,o)),globe:()=>go(()=>Sc.globe(ev)),ranch:()=>go(()=>Sc.ranch(ev)),altar:()=>go(()=>Sc.altar(ev)),
+ sea:(id,o)=>go(()=>Sc.sea(id,ev,o)),globe:()=>go(()=>Sc.globe(ev)),ranch:()=>go(()=>Sc.ranch(ev)),altar:()=>go(()=>Sc.altar(ev)),library:at=>go(()=>library(ev,at)),
  async shop(){await Sc.shop();},menu:(p,a)=>openMenu(ev,p,a),mon:u=>openMenu(ev,'mon',{u}),got:(m,t)=>Sc.meet(m.id,t).then(ach),
  async mirror(){const id=await Sc.mirror();if(id)ev.battle({kind:'shadow',id,ar:1,...Sc.shadowFoes(id)},{x:HC.x,z:HC.z})},
  battle(q,at){const id=q.id,ar=q.ar,l=LAND[id]||LAND[S().land],back=at&&{...at,yaw:headYaw()},la=S().land,isTown=app.stage?.name==='town',p=G.prog(LAND[id]?id:la),lamp0=p.lamp[ar-1]||0,sea0=p.sea,cr0=S().crest.length;return go(()=>battle({...q,scene:q.kind==='shadow'?'altar':l.scene},(w,r)=>after(w,r).catch(oops)));

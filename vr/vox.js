@@ -10,7 +10,7 @@ export const load=async src=>{got[src]=await img(src);return got[src]};
 export const hrFile=c=>HRF(c.hr);
 export const artOf=c=>c.hr?[hrFile(c)]:[SHEET[c.sh||0]];
 // カードの絵を、キャンバスに出す
-export function drawArt(ctx,c,x,y,w,h){ctx.imageSmoothingEnabled=false;if(c.hr){const i=got[hrFile(c)];if(i)ctx.drawImage(i,0,0,i.height,i.height,x,y,w,h);return}const f=SHEET[c.sh||0],i=got[f];if(i)ctx.drawImage(i,c.sp%16*96,(c.sp/16|0)*96,96,96,x,y,w,h)}
+export function drawArt(ctx,c,x,y,w,h){ctx.imageSmoothingEnabled=false;if(c.hr){const i=got[hrFile(c)];if(i)ctx.drawImage(i,0,0,i.height,i.height,x,y,w,h);return}const f=SHEET[c.sh||0],i=got[f];if(i){const q=w===96&&h===96?0:.4;/* となりの絵の はしが入らないように */ctx.drawImage(i,c.sp%16*96+q,(c.sp/16|0)*96+q,96-q*2,96-q*2,x,y,w,h)}}
 function pixels(c,fr){const n=c.hr?got[hrFile(c)].height:96,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;
  if(c.hr)x.drawImage(got[hrFile(c)],fr*n,0,n,n,0,0,n,n);else drawArt(x,c,0,0,96,96);const d=x.getImageData(0,0,n,n).data;
  let u=n===160?1:2;if(!c.hr){u=3;out:for(let a=0;a<96;a++)for(let b=0;b<96;b++){const p=(a*96+b)*4,q=((a-a%3)*96+(b-b%3))*4;for(let k=0;k<4;k++)if(d[p+k]!==d[q+k]&&(d[p+3]||d[q+3])){u=2;break out}}}
