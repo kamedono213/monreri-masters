@@ -27,6 +27,12 @@ export const mon=(c,id,x,y,w)=>drawArt(c,card(id),x,y,w,w);
 export function bar(c,x,y,w,h,k,col){rr(c,x,y,w,h,h/2);c.fillStyle='rgba(0,0,0,.65)';c.fill();if(k>0){c.save();rr(c,x+2,y+2,w-4,h-4,h/2);c.clip();c.fillStyle=col;c.fillRect(x+2,y+2,(w-4)*k,h-4);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x+2,y+2,(w-4)*k,(h-4)*.35);c.restore()}c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.8)';rr(c,x,y,w,h,h/2);c.stroke()}
 export const hpCol=k=>k>.5?'#62e07a':k>.22?'#ffc93c':'#ff5a4a';
 export{text,rr};
+// 仲間にしたことがあるかの印(足あと)。0=なし 1=灰色(今はいない) 2=色つき(今もいる)
+export function paw(c,x,y,r,st){if(!st)return;const on=st>1;c.save();c.translate(x,y);c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=on?'#1d5a45':'#34323c';c.fill();c.lineWidth=r*.15;c.strokeStyle=on?'#7affd0':'#8a8894';c.stroke();c.fillStyle=on?'#ffe27a':'#a5a3ae';const E=(a,b,p,q)=>{c.beginPath();c.ellipse(a*r,b*r,p*r,q*r,0,0,7);c.fill()};E(0,.3,.4,.31);E(-.52,-.06,.15,.2);E(-.2,-.44,.15,.21);E(.2,-.44,.15,.21);E(.52,-.06,.15,.2);c.restore()}
+// 仲間にしやすさ 4段階の輪(1/4ずつ たまる)
+export const OCOL=['#ff6a5a','#ffb03c','#ffe95a','#6affa0'];
+export function ringLv(c,x,y,r,w,lv){c.save();c.lineWidth=w*1.5;c.strokeStyle='rgba(10,8,20,.85)';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.lineWidth=w;for(let i=0;i<4;i++){c.strokeStyle=i<=lv?OCOL[lv]:'rgba(255,255,255,.2)';c.beginPath();c.arc(x,y,r,-1.571+i*1.571+.09,-1.571+(i+1)*1.571-.09);c.stroke()}c.restore()}
+export const ringX=(c,x,y,r,w)=>{c.save();c.lineWidth=w;c.strokeStyle='#ff3a2a';for(let i=0;i<5;i++){c.beginPath();c.arc(x+Math.cos(i*1.26)*r*.09,y+Math.sin(i*1.26)*r*.09,r,i*1.26+.2,i*1.26+.95);c.stroke()}c.restore()};
 
 // スカウトの光の輪。味方1体ずつの色の光がたまる。たおれた子の分は暗い。L=scoutParts の答え、fill=どこまでたまったか(0〜1)
 export const PCOL=['#ffb03c','#5fd0ff','#ff8ad0','#9af05a'];

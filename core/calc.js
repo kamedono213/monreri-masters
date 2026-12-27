@@ -4,6 +4,8 @@ export const MON=Object.fromEntries(MONS.map(m=>[m.id,m]));
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // 体のしゅるいごとの くせ [体力,力,守り,技,速さ]
 const KIND={ryu:[1.1,1.1,1.05,1,.9],kemono:[1,1.12,.95,.8,1.1],tori:[.9,.95,.85,1.05,1.3],mushi:[.92,1.05,1.1,.85,1.1],hebi:[1,1.05,.9,1,1],sakana:[1.1,1,.95,1.05,1],hito:[.95,1,.95,1.15,1.05],kyojin:[1.28,1.18,1.05,.7,.68],kikai:[1.05,1,1.28,.85,.82],rei:[.88,.8,.88,1.32,1.12],tama:[.85,.8,.95,1.36,1.1],shoku:[1.15,.88,1.05,1.1,.75],nuru:[1.2,.85,1.1,1.05,.7],kaeru:[1.05,.95,.95,1,1.05],kame:[1.18,.85,1.42,.85,.55],hone:[.95,1.1,1,.95,.98],akuma:[.92,1.05,.9,1.2,1.12]};
+// ランクと世代の書き方: ☆4+3
+export const rk=(r,g)=>'☆'+r+(g?'+'+g:'');
 export const KNAME={ryu:'竜',kemono:'けもの',tori:'鳥',mushi:'虫',hebi:'へび',sakana:'海の子',hito:'人の形',kyojin:'巨人',kikai:'からくり',rei:'霊',tama:'玉',shoku:'草木',nuru:'やわらか',kaeru:'かえる',kame:'かめ',hone:'骨',akuma:'悪魔'};
 const RQ=[0,1,1.07,1.15,1.25,1.36,1.48,1.62,1.85];
 // 1体の仲間: {u:番号,id,lv,xp,cap:レベルの上限,up:生まれつきの強さ(%),gen:配合の深さ,sk:覚えた技,eq:付けた技(4つまで),lock,par:[親]}

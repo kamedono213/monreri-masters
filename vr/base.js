@@ -1,10 +1,10 @@
 // VRの土台: 画面・手・時間・暗転・ワープ・さした物・音
 import * as THREE from './lib/three.module.js';
-import{text,rr,Panel,sprite}from'./ui.js';
+import{text,rr,bmark,Panel,sprite}from'./ui.js';
 import{cries}from'./cry.js';
 import{effects}from'./fx.js';
 import{S}from'../core/game.js';
-export{THREE,text,rr,Panel,sprite};
+export{THREE,text,rr,bmark,Panel,sprite};
 export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,out=k=>1-Math.pow(1-k,3),lerp=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),YA=V(0,1,0);
 export const EC={火:['#ff7a3c',0xff7a3c],水:['#4db4ff',0x4db4ff],地:['#c89a5a',0xc89a5a],風:['#5fd08a',0x5fd08a],光:['#ffe27a',0xffe27a],闇:['#a878f0',0xa878f0]};
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(1);R.setSize(innerWidth,innerHeight);R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');R.xr.setFoveation(1);R.outputColorSpace=THREE.SRGBColorSpace;
@@ -57,6 +57,8 @@ const bg=new Audio();bg.loop=true;let bn='';export const music=n=>{if(n!==undefi
 export const panels=[];const rc=new THREE.Raycaster();
 export function openPanel(p,press,o={}){const q={p,press,...o};panels.push(q);p.mesh.material.depthTest=false;p.mesh.material.fog=false;p.mesh.renderOrder=o.order||30;scene.add(p.mesh);p.entry=q;p.mesh.scale.setScalar(.01);UI.tw(140,k=>p.mesh.scale.setScalar(Math.max(.01,out(k))));return q}
 export function closePanel(p){const i=panels.findIndex(q=>q.p===p);if(i>=0)panels.splice(i,1);p.free()}
+// Bボタン(左手はY): いちばん手前の板だけを、1つ前へもどす。もどり先の無い板では 何もしない
+export function goBack(){if(moving)return false;const m=panels.filter(q=>q.modal).at(-1),q=m||(app.stage?.busy?.()&&app.stage.name!=='altar'?null:panels.filter(q=>q.back).at(-1));if(!q)return m?false:app.stage?.SK?.back?.();if(!q.back)return false;try{const r=typeof q.back==='string'?q.press(q.back):q.back();r?.catch?.(oops)}catch(e){oops(e)}return true}
 // 目の前に置く
 export function front(p,r=1.45,dy=-.12,az=0,face=true){readHead();const a=headYaw()+az;p.mesh.position.set(HC.x-Math.sin(a)*r,Math.max(rig.position.y+.85,HC.y+dy),HC.z-Math.cos(a)*r);if(face)p.mesh.lookAt(HC.x,face===2?p.mesh.position.y:lerp(p.mesh.position.y,HC.y,.6),HC.z);return p}
 export const app={R,stage:null,ses:null,end:()=>app.ses?.end()};
