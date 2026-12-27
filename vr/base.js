@@ -22,15 +22,23 @@ export const hands=[0,1].map(i=>{const ray=R.xr.getController(i),grip=R.xr.getCo
  const line=new THREE.Mesh(new THREE.BoxGeometry(.004,.004,1).translate(0,0,-.5),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.75,fog:false}));line.renderOrder=40;ray.add(line);
  const dot=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),new THREE.MeshBasicMaterial({color:0xffd23c,depthTest:false,transparent:true,fog:false}));dot.renderOrder=41;scene.add(dot);
  const M=new THREE.MeshLambertMaterial({color:0x6b5a98}),body=new THREE.Mesh(new THREE.BoxGeometry(.045,.035,.12),M),r=new THREE.Mesh(new THREE.TorusGeometry(.045,.009,6,18),new THREE.MeshLambertMaterial({color:0xffcf6a}));r.position.z=-.05;grip.add(body,r);
- const h={i,ray,line,dot,src:null,on:false,trig:0,sq:0,b:false,a:false,down:false,up:false,back:false,ad:false,gd:false,gu:false,x:0,y:0,V:V(),P:V(),L:null,o:V(),d:V()};ray.addEventListener('connected',e=>{h.src=e.data;h.on=true});ray.addEventListener('disconnected',()=>{h.src=null;h.on=false});return h});
+ const h={i,ray,line,dot,src:null,on:false,trig:0,sq:0,b:false,a:false,down:false,up:false,back:false,ad:false,st:false,gd:false,gu:false,x:0,y:0,V:V(),P:V(),L:null,o:V(),d:V()};ray.addEventListener('connected',e=>{h.src=e.data;h.on=true});ray.addEventListener('disconnected',()=>{h.src=null;h.on=false});return h});
 const HP=V(),Q4=new THREE.Quaternion();
-export function readHands(dt){for(const h of hands){const B=h.src?.gamepad?.buttons||[],v=k=>B[k]?.value||(B[k]?.pressed?1:0),t=v(0),q=v(1),b=!!B[5]?.pressed,a=!!B[4]?.pressed;h.down=h.trig<=.5&&t>.5;h.up=h.trig>.5&&t<=.5;h.gd=h.sq<=.5&&q>.5;h.gu=h.sq>.5&&q<=.5;h.trig=t;h.sq=q;h.back=b&&!h.b;h.b=b;h.ad=a&&!h.a;h.a=a;const A=h.src?.gamepad?.axes||[];h.x=A[2]||0;h.y=A[3]||0;
+export function readHands(dt){for(const h of hands){const B=h.src?.gamepad?.buttons||[],v=k=>B[k]?.value||(B[k]?.pressed?1:0),t=v(0),q=v(1),b=!!B[5]?.pressed,a=!!B[4]?.pressed;h.st=!!B[3]?.pressed;h.down=h.trig<=.5&&t>.5;h.up=h.trig>.5&&t<=.5;h.gd=h.sq<=.5&&q>.5;h.gu=h.sq>.5&&q<=.5;h.trig=t;h.sq=q;h.back=b&&!h.b;h.b=b;h.ad=a&&!h.a;h.a=a;const A=h.src?.gamepad?.axes||[];h.x=A[2]||0;h.y=A[3]||0;
  h.ray.getWorldPosition(h.o);h.d.set(0,0,-1).applyQuaternion(h.ray.getWorldQuaternion(Q4));HP.copy(h.o);if(h.L)h.V.lerp(HP.clone().sub(h.L).divideScalar(dt),.45);h.P.multiplyScalar(Math.exp(-dt*8));if(h.V.lengthSq()>h.P.lengthSq())h.P.copy(h.V);h.L=HP.clone();h.line.visible=h.on;h.dot.visible=false}}
 export const buzz=(h,v=.4,ms=40)=>{for(const q of h?[h]:hands)try{q.src?.gamepad?.hapticActuators?.[0]?.pulse?.(v,ms)}catch{}};
 // ---- 頭
-export const HC=V(0,1.6,0),HF=V(0,0,-1);const hq=new THREE.Quaternion();
-export function readHead(){const c=R.xr.isPresenting?R.xr.getCamera():cam;rig.updateMatrixWorld(true);if(!R.xr.isPresenting)c.updateMatrixWorld(true);else{/* 前のコマの頭の場所(rig の中)から */}cam.getWorldPosition(HC);cam.getWorldQuaternion(hq);HF.set(0,0,-1).applyQuaternion(hq)}
-export const headYaw=()=>Math.atan2(-HF.x,-HF.z);
+export const HC=V(0,1.6,0),HF=V(0,0,-1),HU=V(0,1,0);const hq=new THREE.Quaternion();
+export function readHead(){const c=R.xr.isPresenting?R.xr.getCamera():cam;rig.updateMatrixWorld(true);if(!R.xr.isPresenting)c.updateMatrixWorld(true);else{/* 前のコマの頭の場所(rig の中)から */}cam.getWorldPosition(HC);cam.getWorldQuaternion(hq);HF.set(0,0,-1).applyQuaternion(hq);HU.set(0,1,0).applyQuaternion(hq)}
+// 真下・真上の近くを見ている時は、頭のてっぺんの向きで決める(前のままだと、向きが逆に出る)
+export const headYaw=()=>{const s=HF.y<0?1:-1,k=cl((Math.abs(HF.y)-.6)/.3),w=HU.y<0?1:k,x=HF.x*(1-w)+HU.x*s*w,z=HF.z*(1-w)+HU.z*s*w;return Math.atan2(-x,-z)};
+const off=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+// 暗い間に: 頭の動きが止まるのを待つ(長くても1.2秒)。そのあと向きを合わせるので、ふり向いている途中でもずれない
+const still=async()=>{let y=null,n=0;await UI.wait(30);for(let t=performance.now();performance.now()-t<1200&&n<5;){await UI.wait(16);const q=headYaw();n=y!==null&&off(q,y)<.02?n+1:0;y=q}};
+// 向きを合わせてから、明るくする。明るくなりきる前にふり向いていたら、もう一度合わせる
+async function show(a,ms){for(let i=0;;i++){if(a){if(a.yaw!==undefined)await still();put(a.x,a.z,a.yaw,a.y||0)}await UI.wait(50);if(!a||a.yaw===undefined||i>3)break;if(off(headYaw(),a.yaw)>.3)continue;await fadeTo(.35,ms*.65);if(off(headYaw(),a.yaw)<.45)break;await fadeTo(1,80)}await fadeTo(0,ms*.35)}
+// 両方のスティックを同時に押しこむと、その場面の正面を向く。板が出ていれば、板のほう
+export async function toFront(){if(moving||!app.stage)return;moving=true;se('warp');try{await fadeTo(1,90);const st=app.stage,p=(panels.filter(q=>q.modal).at(-1)||panels.find(q=>q.name==='menu'))?.p.mesh.position,at=st?.fix?{...st.at}:{x:HC.x,z:HC.z,y:rig.position.y};at.yaw=p?Math.atan2(at.x-p.x,at.z-p.z):st?.face?.()??st?.at?.yaw??0;await show(at,200)}finally{moving=false}}
 // ---- 暗転
 const fadeM=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),new THREE.MeshBasicMaterial({color:0x05030a,side:THREE.BackSide,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));fadeM.renderOrder=999;fadeM.visible=false;scene.add(fadeM);
 export const fadeTo=async(v,ms=200)=>{const a=fadeM.material.opacity;fadeM.visible=true;await UI.tw(ms,k=>fadeM.material.opacity=lerp(a,v,k));fadeM.visible=v>0};
@@ -39,7 +47,7 @@ export function put(x,z,yaw,y=0){readHead();if(yaw!==undefined)rig.rotation.y+=y
 export let moving=false;
 export async function warp(x,z){if(moving)return;moving=true;se('warp');await fadeTo(1,110);put(x,z,undefined,rig.position.y);app.stage?.arrive?.(x,z);await UI.wait(50);await fadeTo(0,170);moving=false}
 // 向きのカクッ
-let snap=0;export function sticks(){let x=0;for(const h of hands)if(h.on&&h.src?.handedness!=='left')x=Math.abs(h.x)>Math.abs(x)?h.x:x;if(Math.abs(x)<.35)snap=0;else if(Math.abs(x)>.65&&!snap){snap=1;readHead();const p=HC.clone();rig.rotation.y-=Math.sign(x)*(S.set.turn||30)*Math.PI/180;readHead();rig.position.x+=p.x-HC.x;rig.position.z+=p.z-HC.z;readHead();for(const h of hands)h.L=null}}
+let snap=0,both=false;export function sticks(){const b=hands.every(h=>h.on&&h.st);if(b&&!both){both=true;snap=1;toFront().catch(oops);return}both=b;if(moving||hands.some(h=>h.st)){snap=1;return}let x=0;for(const h of hands)if(h.on&&h.src?.handedness!=='left')x=Math.abs(h.x)>Math.abs(x)?h.x:x;if(Math.abs(x)<.35)snap=0;else if(Math.abs(x)>.65&&!snap){snap=1;readHead();const p=HC.clone();rig.rotation.y-=Math.sign(x)*(S.set.turn||30)*Math.PI/180;readHead();rig.position.x+=p.x-HC.x;rig.position.z+=p.z-HC.z;readHead();for(const h of hands)h.L=null}}
 // ---- 音
 export const VOL={get se(){return S.set.se},get bgm(){return S.set.bgm}};
 window.SE={get on(){return{se:S.set.se>0}},get vol(){return{se:S.set.se}}};
@@ -64,7 +72,7 @@ export function pointAll(dt,t){const modal=panels.filter(q=>q.modal).at(-1),Ps=m
  mark.visible=!!floor;if(floor){mark.position.set(floor.x,rig.position.y+.04+(floor.y||0),floor.z);mark.children[0].scale.setScalar(1+.08*Math.sin(t*6));mark.children[1].position.y=.36+.05*Math.sin(t*5)}}
 const mm=(g,o)=>new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x7affd0,transparent:true,opacity:o,depthWrite:false,fog:false})),mark=new THREE.Group();mark.add(mm(new THREE.RingGeometry(.3,.4,36).rotateX(-Math.PI/2),.95),mm(new THREE.ConeGeometry(.1,.22,4).rotateX(Math.PI),.9),mm(new THREE.CircleGeometry(.3,30).rotateX(-Math.PI/2),.25));mark.visible=false;scene.add(mark);
 // ---- 場面のきりかえ。make() は {root,update(dt,t),picks,reach,busy,free}
-export async function go(make,at,{quick=0}={}){while(moving)await UI.wait(30);moving=true;await fadeTo(1,quick?90:260);try{const old=app.stage;app.stage=null;old?.free?.();for(const q of[...panels])if(!q.keep)closePanel(q.p);if(old?.root)scene.remove(old.root);const s=await make();app.stage=s;if(s.root)scene.add(s.root);const a=at||s.at;if(a)put(a.x,a.z,a.yaw,a.y||0);s.begin?.()}catch(e){oops(e)}await UI.wait(60);await fadeTo(0,quick?160:320);moving=false;return app.stage}
+export async function go(make,at,{quick=0}={}){while(moving)await UI.wait(30);moving=true;await fadeTo(1,quick?90:260);try{const old=app.stage;app.stage=null;old?.free?.();for(const q of[...panels])if(!q.keep)closePanel(q.p);if(old?.root)scene.remove(old.root);const s=await make();app.stage=s;if(s.root)scene.add(s.root);const a=at||s.at;if(a)put(a.x,a.z,a.yaw,a.y||0);s.begin?.();await show(a,quick?160:320)}catch(e){oops(e);await fadeTo(0,200)}moving=false;return app.stage}
 export const dispose=g=>g.traverse(o=>{if(o.userData.keep)return;if(o.isMesh||o.isPoints||o.isLine){o.geometry?.dispose?.();for(const m of[].concat(o.material||[])){m.map?.dispose?.();m.dispose?.()}}});
 export const fxFor=(root,T)=>effects(root,T,()=>root.worldToLocal(HC.clone()));
 // 地面の影

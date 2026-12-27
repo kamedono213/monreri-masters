@@ -1,10 +1,12 @@
 // 戦いの決まり。1ターン分の命令を受けとり、起きた事を順にならべて返す(画面はそれを見せるだけ)
-import{MON,stats,dmg,eff,elemOf,scoutRate,clamp}from'./calc.js';import{skillOf,ATK}from'./skills.js';
+import{MON,stats,dmg,eff,elemOf,scoutRate,scoutParts,clamp}from'./calc.js';import{skillOf,ATK}from'./skills.js';
 const KIMAX=6;
 export class Fight{
  // party=仲間(もとの記録) foes=相手 o:{boss,god,scout:できるか,rnd}
- constructor(party,foes,o={}){this.o=o;this.rnd=o.rnd||Math.random;let n=0;const mk=(m,i)=>{const S=stats(m);if(m.hpx)S.hp=Math.round(S.hp*m.hpx);return{k:n++,i,m0:m,c:MON[m.id],lv:m.lv,S,hp:m.hp===undefined?S.hp:clamp(m.hp,0,S.hp),ki:i?1:2,m:{atk:1,def:1,tec:1,spd:1},guard:0,psn:0,stun:0,eq:[...m.eq],mad:0}};
-  this.P=party.slice(0,4).map(m=>mk(m,0));this.F=foes.map(m=>mk(m,1));this.turn=0;this.over=null;this.tries=0;this.got=null}
+ constructor(party,foes,o={}){this.o=o;this.rnd=o.rnd||Math.random;let n=0;const mk=(m,i)=>{const S=stats(m);if(m.hpx)S.hp=Math.round(S.hp*m.hpx);return{k:n++,i,m0:m,c:MON[m.id],lv:m.lv,S,hp:m.hp===undefined?S.hp:clamp(m.hp,0,S.hp),ki:i?1:2,m:{atk:1,def:1,tec:1,spd:1},guard:0,psn:0,stun:0,eq:[...m.eq],mad:m.mad||0}};
+  this.P=party.slice(0,4).map(m=>mk(m,0));this.F=foes.map(m=>mk(m,1));this.turn=0;this.over=null;this.tries=0;this.got=null;for(const a of this.F)if(a.mad)a.m.atk=1.2}
+ // まだ声をかけられる相手。怒った子は、この戦いではもう仲間にならない
+ canScout(a){return!!a&&a.i===1&&a.hp>0&&!a.mad}
  live(i){return(i?this.F:this.P).filter(a=>a.hp>0)}
  // 使える技(気が足りるか)
  can(a,id){return a.ki>=skillOf(id).cost}
@@ -23,10 +25,10 @@ export class Fight{
   return{s:best.s||'atk',t:best.t??E[0]?.k}}
  at(k){return[...this.P,...this.F].find(a=>a.k===k)}
  // cmd: {k:{s,t}} 決めていない子は おまかせ。sp:{scout:相手の番号,treat} / {item,t} / {run}
- round(cmd={},sp=null){const ev=this.ev=[];if(this.over)return ev;this.turn++;ev.push({t:'turn',n:this.turn});const skipP=!!sp;
+ round(cmd={},sp=null){const ev=this.ev=[];if(this.over||sp?.scout!==undefined&&!this.canScout(this.at(sp.scout)))return ev;this.turn++;ev.push({t:'turn',n:this.turn});const skipP=!!sp;
   if(sp?.run){if(!this.o.boss){ev.push({t:'run',ok:1});this.over='run';return ev}ev.push({t:'run',ok:0})}
   if(sp?.item)this.item(sp);
-  if(sp?.scout!==undefined){const T=this.at(sp.scout),L=this.live(0),R=scoutRate(this.P,T,{treat:sp.treat,tries:this.tries}),ok=this.rnd()<R;ev.push({t:'scout',k:T.k,who:L.map(a=>a.k),rate:R,ok});
+  if(sp?.scout!==undefined){const T=this.at(sp.scout),L=this.live(0),O={treat:sp.treat,tries:this.tries},R=scoutRate(this.P,T,O),parts=scoutParts(this.P,T,O),ok=this.rnd()<R;ev.push({t:'scout',k:T.k,who:L.map(a=>a.k),rate:R,parts,ok});
    if(ok){T.gone=1;T.hp0=T.hp;T.hp=0;this.got=T;this.gots=[...(this.gots||[]),T.m0];ev.push({t:'join',k:T.k});if(!this.live(1).length){this.over='win';return ev}}
    else{this.tries++;if(this.rnd()<.35){T.m.atk=Math.min(1.8,T.m.atk*1.2);T.mad++;ev.push({t:'mad',k:T.k})}}}
   const Q=[...(skipP?[]:this.live(0)),...this.live(1)].map(a=>[a,a.S.spd*a.m.spd*(.9+this.rnd()*.2)]).sort((x,y)=>y[1]-x[1]);

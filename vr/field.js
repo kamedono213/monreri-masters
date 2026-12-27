@@ -82,7 +82,8 @@ export async function field(id,ar,ev,o={}){const S=G.S,l=LAND[id],n=G.areaN(id),
  const follow=(x,z,now)=>{if(!lead)return;const a=headYaw()+.75,c=[[2.3,a],[2.3,a-1.5],[1.9,a+1.1],[2,a+3]].map(([r,b])=>[x-Math.sin(b)*r,z-Math.cos(b)*r]).find(([u,w])=>L.walk(u,w))||[x+.9,z];const to=V(c[0],0,c[1]);lead.home.copy(to);if(now){lead.g.position.copy(to);lead.mon.rotation.y=fi.yawTo(lead,{x:-Math.sin(headYaw()),z:-Math.cos(headYaw())});return}const d=to.clone().sub(lead.g.position);if(d.length()<.3||lead.busy)return;lead.busy=1;if(d.length()>7)lead.g.position.lerp(to,.6);const dir=to.clone().sub(lead.g.position).normalize();fi.turn(lead,fi.yawTo(lead,dir),160);fi.go(lead,to,420+Math.min(900,to.distanceTo(lead.g.position)*170),{wait:T.play}).then(()=>{lead.busy=0;fi.clean(lead)})};
  const start=o.at||(town?{x:L.C.x,z:L.C.z+4.6,yaw:0}:{x:0,z:.6,yaw:0});
  return{root,T,L,name:town?'town':'road',id,ar,picks,at:start,busy:()=>busy,ev,lead,
-  reach:(a,b)=>L.reach(a,b),arrive:(x,z)=>UI.wait(180).then(()=>{if(!T.dead)follow(x,z)}),
+  // 正面: 道は、道の先。町は、門のほう
+  face:()=>town||HC.z<L.END+5?0:Math.atan2(HC.x-L.px(HC.z-6),6),reach:(a,b)=>L.reach(a,b),arrive:(x,z)=>UI.wait(180).then(()=>{if(!T.dead)follow(x,z)}),
   begin(){follow(HC.x,HC.z,true);if(o.title)title(l.name,l.sub)},
   update(dt,t){T.update(dt);L.update(dt,t,HC);fx.update(dt);for(const A of live)A.idle(t);for(const f of ups)f(dt,t);if(beaconT.visible)beaconT.material.opacity=.32+.14*Math.sin(t*2.4)},
   setBusy:v=>busy=v,free(){T.free();fx.free();for(const A of live)A.dispose();dispose(root)}};

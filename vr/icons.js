@@ -27,3 +27,10 @@ export const mon=(c,id,x,y,w)=>drawArt(c,card(id),x,y,w,w);
 export function bar(c,x,y,w,h,k,col){rr(c,x,y,w,h,h/2);c.fillStyle='rgba(0,0,0,.65)';c.fill();if(k>0){c.save();rr(c,x+2,y+2,w-4,h-4,h/2);c.clip();c.fillStyle=col;c.fillRect(x+2,y+2,(w-4)*k,h-4);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x+2,y+2,(w-4)*k,(h-4)*.35);c.restore()}c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.8)';rr(c,x,y,w,h,h/2);c.stroke()}
 export const hpCol=k=>k>.5?'#62e07a':k>.22?'#ffc93c':'#ff5a4a';
 export{text,rr};
+
+// スカウトの光の輪。味方1体ずつの色の光がたまる。たおれた子の分は暗い。L=scoutParts の答え、fill=どこまでたまったか(0〜1)
+export const PCOL=['#ffb03c','#5fd0ff','#ff8ad0','#9af05a'];
+export function ring4(c,x,y,r,w,L,fill=1,dim=0){const A=(a,b,col)=>{c.strokeStyle=col;c.beginPath();c.arc(x,y,r,-1.571+6.283*a,-1.571+6.283*b);c.stroke()};c.save();c.lineCap='butt';c.lineWidth=w*1.35;A(0,1,'rgba(10,8,20,.85)');c.lineWidth=w;A(0,1,'rgba(255,255,255,.16)');let a=0;const on=L.filter(q=>q.on).reduce((s,q)=>s+q.v,0),top=on*fill;for(const q of L){const b=a+q.v;if(q.on){if(a<top)A(a,Math.min(b,top),dim?'#8a90a8':PCOL[q.i])}else if(fill>=1)A(a,b,'rgba(70,40,60,.95)');a=b}
+ c.lineWidth=Math.max(2,w*.14);c.strokeStyle='rgba(10,8,20,.9)';a=0;for(const q of L){a+=q.v;if(a>top&&q.on)break;const z=-1.571+6.283*a;c.beginPath();c.moveTo(x+Math.cos(z)*(r-w/2),y+Math.sin(z)*(r-w/2));c.lineTo(x+Math.cos(z)*(r+w/2),y+Math.sin(z)*(r+w/2));c.stroke()}c.restore()}
+// 両方のスティックを押しこむ絵
+export function sticksPic(c,W,H,t){rr(c,5,5,W-10,H-10,30);c.fillStyle='rgba(20,15,32,.9)';c.fill();c.lineWidth=5;c.strokeStyle='#ffd46a';c.stroke();for(const s of[-1,1]){const x=W/2+s*W*.2,y=H*.36;c.fillStyle='#4a4468';c.beginPath();c.ellipse(x,y+H*.06,W*.13,H*.24,0,0,7);c.fill();c.fillStyle='#ffe27a';c.beginPath();c.arc(x,y,W*.07,0,7);c.fill();c.lineWidth=7;c.strokeStyle='#fff';c.stroke();c.fillStyle='#d8431f';c.beginPath();c.moveTo(x-16,y-W*.07-34);c.lineTo(x+16,y-W*.07-34);c.lineTo(x,y-W*.07-8);c.fill()}text(c,t,W/2,H*.62,{size:H*.17,align:'center',color:'#ffe9a8'})}

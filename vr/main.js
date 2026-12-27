@@ -28,7 +28,7 @@ const start=()=>S().party.length?ev.area(['main','side','post','top'].includes(L
 // ======== 毎コマ
 let lt=0,live=false;const tick=(t,f)=>{const now=t/1000,dt=Math.min(.05,Math.max(.001,now-lt));lt=now;if(!live)return;readHead();readHands(dt);UI.update(dt);const modal=panels.some(p=>p.modal);
  for(const h of hands){if(h.ad&&!moving&&(!modal||menuOpen())&&!app.stage?.busy?.()&&!['open','shelf'].includes(app.stage?.name)){h.ad=false;menuOpen()?closeMenu():openMenu(ev);se('tap')}if(h.back&&menuOpen()){h.back=false;menuBack()}}
- if(!moving&&!(modal&&!menuOpen())||app.stage?.name)sticks();const st=app.stage;if(st)try{st.update(dt,now)}catch(e){oops(e)}menuTick(now);pointAll(dt,now);
+ sticks();const st=app.stage;if(st)try{st.update(dt,now)}catch(e){oops(e)}menuTick(now);pointAll(dt,now);
  const c=R.xr.isPresenting?R.xr.getCamera():cam;c.updateMatrixWorld();CR.ear?.(HC,HF);R.render(scene,cam);if(Q.has('iwer'))window.VI={calls:R.info.render.calls,tri:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures}};
 R.setAnimationLoop(tick);
 // ======== VRのはじまり

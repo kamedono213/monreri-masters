@@ -26,8 +26,14 @@ export const eff=(a,b)=>BEAT[a]===b?1.5:BEAT[b]===a&&a!=='光'&&a!=='闇'?.7:1;
 export const elemOf=(s,c)=>s.el||c.a;
 export function dmg(A,B,s,rnd=Math.random){const st=s.stat==='tec'?A.S.tec*A.m.tec*1.02:A.S.atk*A.m.atk,d=B.S.def*B.m.def,e=eff(elemOf(s,A.c),B.c.a),base=st*st/(st+d)*1.18*s.pw;return Math.max(1,Math.round(base*e*(B.guard?.4:1)*(.93+rnd()*.14)))}
 // スカウト: 4体が見せた力 → 光の輪のたまり(0〜.95)
-export function scoutRate(P,T,o={}){const c=T.c,pow=P.filter(a=>a.hp>0).reduce((s,a)=>s+Math.max(a.S.atk*a.m.atk,a.S.tec*a.m.tec),0),lack=1-T.hp/T.S.hp,hard=[0,.8,.9,1,1.15,1.3,1.6,2.1,9][c.r]*(c.sp1?1.25:1);
- return clamp(pow/(T.S.hp*1.15*hard)*(.42+.75*lack)+(o.treat?.25:0)+(o.tries||0)*.08,.03,.95)}
+// 力は、立っている味方だけ。ごちそうと くり返しは、その力に掛ける(力が足りない時は、おまけも小さい)
+export const scoutPow=a=>Math.max(a.S.atk*a.m.atk,a.S.tec*a.m.tec);
+export function scoutRate(P,T,o={}){const c=T.c,pow=P.filter(a=>o.all||a.hp>0).reduce((s,a)=>s+scoutPow(a),0),lack=1-T.hp/T.S.hp,hard=[0,.8,.9,1,1.15,1.3,1.6,2.1,9][c.r]*(c.sp1?1.25:1);
+ const x=pow/(T.S.hp*1.15*hard)*(.42+.75*lack)*(o.treat?1.5:1)*(1+(o.tries||0)*.15);
+ // 上に行くほど のびにくい曲線。1体たおれた・数が足りない、がいつでも見える
+ return clamp(.96*(1-Math.exp(-Math.pow(1.9*x,1.2))),.02,.95)}
+// 光の輪の分け前: [{i:何番目の味方,v:長さ,on:立っているか}]。たおれた子の分は、暗い長さ
+export function scoutParts(P,T,o={}){const R=scoutRate(P,T,o),A=scoutRate(P,T,{...o,all:1}),sum=f=>P.filter(f).reduce((s,a)=>s+scoutPow(a),0),up=sum(a=>a.hp>0)||1,dn=sum(a=>a.hp<=0)||1;return P.map((a,i)=>({i,on:a.hp>0,v:a.hp>0?R*scoutPow(a)/up:Math.max(0,A-R)*scoutPow(a)/dn})).sort((a,b)=>b.on-a.on)}
 // ---- 配合
 const GROUP=/^(火|水|地|風|光|闇|[a-z]+?)(\d?)$/;
 export const fits=(r,m)=>{const[,g,n]=r.match(GROUP),c=MON[m.id];return(c.a===g||c.kind===g)&&(!n||c.r>=+n)};
