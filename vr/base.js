@@ -1,5 +1,5 @@
 // VRの土台: 画面・手・時間・暗転・ワープ・さした物・音
-import * as THREE from './lib/three.module.js';
+import{setVol}from'./bgm.js';import * as THREE from './lib/three.module.js';
 import{text,rr,bmark,Panel,sprite}from'./ui.js';
 import{cries}from'./cry.js';
 import{effects}from'./fx.js';
@@ -52,7 +52,7 @@ let snap=0,both=false;export function sticks(){const b=hands.every(h=>h.on&&h.st
 export const VOL={get se(){return S.set.se},get bgm(){return S.set.bgm}};
 window.SE={get on(){return{se:S.set.se>0}},get vol(){return{se:S.set.se}}};
 export const CR=cries();export const se=n=>{if(n&&!CR.sfx(n))console.warn('音がない',n)};
-const bg=new Audio();bg.loop=true;let bn='';export const music=n=>{if(n!==undefined&&n!==bn){bn=n;if(n){bg.src='audio/bgm/'+n+'.mp3';bg.play().catch(()=>{})}else bg.pause()}bg.volume=cl(S.set.bgm*.55)};export const musicOn=()=>{if(bn)bg.play().catch(()=>{})},musicOff=()=>bg.pause();
+setVol(()=>S.set.bgm*.92);export{music,musicOn,musicOff}from'./bgm.js';
 // ---- さす物。{o:形 or panel:板, hit(h),up(h),hover(h,交点),far}。上にある板が先
 export const panels=[];const rc=new THREE.Raycaster();
 export function openPanel(p,press,o={}){const q={p,press,...o};panels.push(q);p.mesh.material.depthTest=false;p.mesh.material.fog=false;p.mesh.renderOrder=o.order||30;scene.add(p.mesh);p.entry=q;p.mesh.scale.setScalar(.01);UI.tw(140,k=>p.mesh.scale.setScalar(Math.max(.01,out(k))));return q}

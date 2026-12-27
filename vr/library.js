@@ -1,7 +1,7 @@
 // 図書館: その土地の本が目の前にならぶ部屋。本を指すと、見開きの図鑑が開く
 import{THREE,V,app,scene,Clock,UI,HC,se,music,buzz,cl,EC,Panel,text,rr,openPanel,closePanel,front,dispose,oops,fxFor}from'./base.js';
 import*as G from'../core/game.js';import{LAND}from'../core/lands.js';import{MON,KNAME,rk}from'../core/calc.js';import{MONS}from'../core/mons.js';import*as BK from'../core/books.js';
-import{land}from'./land.js';import{Mk}from'./build.js';import{P}from'./parts.js';import{GOLD}from'./fx.js';import{loadAll}from'./creature.js';import{say,toast,sign}from'./field.js';import{loadImg}from'./menu.js';import{elem,mon as monIcon,paw,pip,bookI}from'./icons.js';import{trim}from'./vox.js';
+import{land}from'./land.js';import{libKey}from'./bgm.js';import{Mk}from'./build.js';import{P}from'./parts.js';import{GOLD}from'./fx.js';import{loadAll}from'./creature.js';import{say,toast,sign}from'./field.js';import{loadImg}from'./menu.js';import{elem,mon as monIcon,paw,pip,bookI}from'./icons.js';import{trim}from'./vox.js';
 const INK='#3d2a18',ELS='火水地風光闇';
 // 体のしゅるいの代表(影で見せる): その体で いちばんランクの低い野生の子
 const REP={};const rep=k=>REP[k]??=(MONS.filter(m=>m.kind===k&&m.hab).sort((a,b)=>a.r-b.r)[0]||MONS.find(m=>m.kind===k)).id;
@@ -51,7 +51,7 @@ export async function library(ev,at){const id=G.S.land,l=LAND[id],T=new Clock(),
   dr();openPanel(p,id=>{if(id==='back'){se('tap');closePanel(p);reading=null;hide(true);ev.ach();return}se('page');turn(id==='br'?1:-1)},{modal:true,order:34,name:'read',back:'back'});hide(false);p.mesh.scale.x=.02;seen()}
  const hide=v=>{for(const q of B)q.p.mesh.visible=v;if(X.gap)X.gap.mesh.visible=v;sg.visible=v;if(X.ex)X.ex.mesh.visible=v};
  const exit=()=>{if(reading)return;se('tap');return ev.area(id,0,{at})};
- return{root,T,L,name:'library',id,at:{x:0,z:0,yaw:0},busy:()=>false,picks:[],reach:()=>null,dbg:{B,Bs,get r(){return reading}},begin(){EY=Math.max(1.05,HC.y);sg.position.set(0,EY+.5,-1.9);sg.material.depthTest=true;show();const e=new Panel('exit',.62,.17,700);e.draw((c,W,H)=>e.button('b',4,4,W-8,H-8,'↩ 町へ',{size:48,b:true}));e.mesh.position.set(0,Math.max(.3,EY-.72),-1.2);e.mesh.lookAt(0,EY,0);X.ex=e;openPanel(e,exit,{name:'exit',back:'b'});music('acoustic35');if(!S.told.lib){S.told.lib=1;say('sage',['ここは図書館。この土地の本が 置いてある。','本には、2体を合わせて生まれる 新しい子のことが書いてあるぞ。読んだ配合は、祭壇で 本の印がつく。']).catch(oops)}},
+ return{root,T,L,name:'library',id,at:{x:0,z:0,yaw:0},busy:()=>false,picks:[],reach:()=>null,dbg:{B,Bs,get r(){return reading}},begin(){EY=Math.max(1.05,HC.y);sg.position.set(0,EY+.5,-1.9);sg.material.depthTest=true;show();const e=new Panel('exit',.62,.17,700);e.draw((c,W,H)=>e.button('b',4,4,W-8,H-8,'↩ 町へ',{size:48,b:true}));e.mesh.position.set(0,Math.max(.3,EY-.72),-1.2);e.mesh.lookAt(0,EY,0);X.ex=e;openPanel(e,exit,{name:'exit',back:'b'});music(libKey(id));if(!S.told.lib){S.told.lib=1;say('sage',['ここは図書館。この土地の本が 置いてある。','本には、2体を合わせて生まれる 新しい子のことが書いてあるぞ。読んだ配合は、祭壇で 本の印がつく。']).catch(oops)}},
   update(dt,t){T.update(dt);L.update(dt,t,HC);fx.update(dt);lp.rotation.y=t*.6;gm.opacity=.26+.16*Math.sin(t*3);for(const b of B){b.k+=((b.p.hov?1:0)-b.k)*Math.min(1,dt*12);b.p.mesh.position.set(b.home.x*(1-.07*b.k),b.home.y,b.home.z*(1-.07*b.k))}},
   free(){T.free();fx.free();for(const b of B)closePanel(b.p);X.gap?.free();sg.userData.free();for(const o of[plank,body,gg,wood,page,gm])o.dispose();dispose(root)}}}
 // 町に立つ図書館の建物。よんでいない本があると、屋根の上の本が金色に光って回る
