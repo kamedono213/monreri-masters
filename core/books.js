@@ -1,6 +1,6 @@
 // 図書館の本。中身は、本当の配合の決まり(mons.js の rec)から自動でくばる。題名と一言だけ手で書く
 // S.read = {本のid:1}(記録ごと)。本のid は 土地+番号
-import{MONS}from'./mons.js';import{LANDS,LAND}from'./lands.js';import{MON,fits}from'./calc.js';
+import{MONS}from'./mons.js';import{LANDS,LAND}from'./lands.js';import{MON,fits,isNew}from'./calc.js';
 // [題名, 一言, いつ増えるか(''=はじめから crest=紋章のあと clear=優勝のあと)]
 const T={
  jp:[['はじめての 配合','まずは、近くの道の子で ためしてみよう。'],['桜の道の 生き物','花びらの下には、小さな子がかくれている。'],['霧の島の ふしぎ','霧の朝は、いつもと ちがう子に会える。'],['雲の上から 見た島','旅を終えて もどると、知らない道が見えてくる。','clear']],
@@ -23,18 +23,21 @@ const T={
  hw:[['火の山と 波','新しい島は、今も 海の底で育っている。'],['南の島の 夕焼け','日がしずむと、海の色が 火の色になる。'],['溶けた岩の 本','あつくて、長くは 持っていられない。','clear']],
  aq:[['白い大陸の 記録','見わたすかぎり、足あとは 自分のだけ。'],['氷の 奥の声','氷がきしむ音は、だれかの声に にている。'],['世界の はしの本','ここから先は、地図に のっていない。']],
  dp:[['光のとどかない 所','ここでは、光る子が 道しるべ。'],['海の底の 図かん','だれも見たことのない子ほど、もう近くにいる。'],['さいごの 本棚','本に ない子は、自分で 見つけるしかない。']]};
+// あとの弾の本。[土地, 題名, 一言, いつ, のせる子]。前からある本の中身は変えない
+const ADD=[['ca','神食みの森の 入口','森が大きくなる音を、聞いたことはあるかな。','',['hanazono','haetori','suishochu','momijii']],['br','神を食べた 大樹','根っこの先をたどると、むかしの神さまに会えるという。','clear',['omenmukade','bonsaizou','yamibane','kamihami']]];
+const OLD=MONS.filter(m=>!isNew(m));
 export const LIBS=Object.keys(T);
 // 旅の順(寄り道は、開く土地のすぐあと)
 const ORD=(()=>{const o=[];for(const l of LANDS.filter(l=>['main','sea'].includes(l.t))){o.push(l.id);for(const s of LANDS)if(s.t==='side'&&s.near===l.id)o.push(s.id)}return[...o,'top','aq','dp']})();
 // その土地までの旅で 手に入る子。野生 → 配合で生まれる子 を、増えなくなるまで
-const reach=()=>{const by={},all=new Set(),R=MONS.filter(m=>m.rec&&!m.god);for(const l of ORD){for(const m of MONS)if(m.hab===l)all.add(m.id);for(let n=1;n;){n=0;for(const m of R)if(!all.has(m.id)&&all.has(m.rec[0])&&[...all].some(i=>i!==m.rec[0]&&fits(m.rec[1],{id:i}))){all.add(m.id);n=1}}by[l]=new Set(all)}return by};
+const reach=()=>{const by={},all=new Set(),R=OLD.filter(m=>m.rec&&!m.god);for(const l of ORD){for(const m of OLD)if(m.hab===l)all.add(m.id);for(let n=1;n;){n=0;for(const m of R)if(!all.has(m.id)&&all.has(m.rec[0])&&[...all].some(i=>i!==m.rec[0]&&fits(m.rec[1],{id:i}))){all.add(m.id);n=1}}by[l]=new Set(all)}return by};
 const HIDE=10;// どの本にも のせない配合の数(神のほかに)
 let BK=null;
 // 本の一覧 [{id,land,t,w,when,L:[{id,hint}]}]
-export function books(){if(BK)return BK;const G=reach(),R=MONS.filter(m=>m.rec&&!m.god),B=[];for(const l of LIBS)T[l].forEach(([t,w,when=''],i)=>B.push({id:l+(i+1),land:l,t,w,when,L:[],n:0}));
+export function books(){if(BK)return BK;const G=reach(),R=OLD.filter(m=>m.rec&&!m.god),B=[];for(const l of LIBS)T[l].forEach(([t,w,when=''],i)=>B.push({id:l+(i+1),land:l,t,w,when,L:[],n:0}));
  const ok=(m,b)=>{const g=G[b.when==='clear'?'top':b.land];return g.has(m.rec[0])&&[...g].some(i=>i!==m.rec[0]&&fits(m.rec[1],{id:i}))},idx=l=>ORD.indexOf(l),N=ORD.length,want=b=>b.when==='clear'?6.7:1.3+(idx(b.land)/N)*5.1+(b.when?.5:0);
  // 近いほどよい: 親がその土地の子 > ランクが旅の進みに合う
- const cost=(m,b)=>{const h=MON[m.rec[0]],w=MONS.some(q=>q.hab===b.land&&q.id!==h.id&&fits(m.rec[1],q));return Math.abs(m.r-want(b))*1.5-(h.hab===b.land?4:0)-(w?1.2:0)-(m.a===LAND[b.land].el?.4:0)};
+ const cost=(m,b)=>{const h=MON[m.rec[0]],w=OLD.some(q=>q.hab===b.land&&q.id!==h.id&&fits(m.rec[1],q));return Math.abs(m.r-want(b))*1.5-(h.hab===b.land?4:0)-(w?1.2:0)-(m.a===LAND[b.land].el?.4:0)};
  const put=(m,b)=>{b.L.push({id:m.id,hint:m.r>=7?1:0});done.add(m.id)},done=new Set();
  // 1. えらべる配合が少ない土地(旅のはじめ)から順に、1冊3つずつ。その土地の野生の子が親の物を先に
  const can=B.map(b=>({b,L:R.filter(m=>ok(m,b))}));can.sort((p,q)=>(p.b.when==='clear')-(q.b.when==='clear')||p.L.length-q.L.length||(p.b.id<q.b.id?-1:1));
@@ -43,7 +46,8 @@ export function books(){if(BK)return BK;const G=reach(),R=MONS.filter(m=>m.rec&&
  // 2. のこりを、いちばん合う本へ。1冊4つまで。ランクの高い一部は、どの本にも のせない
  const P=[];for(const m of R)if(!done.has(m.id))for(const b of B)if(ok(m,b))P.push([cost(m,b)+(m.r>=6?50:0),m,b]);P.sort((p,q)=>p[0]-q[0]||(p[1].id+p[2].id<q[1].id+q[2].id?-1:1));
  let left=R.length-done.size-HIDE;for(const[,m,b]of P)if(left>0&&!done.has(m.id)&&b.L.length<4){put(m,b);left--}
- for(const b of B)b.L.sort((p,q)=>MON[p.id].r-MON[q.id].r||(p.id<q.id?-1:1));return BK=B}
+ for(const b of B)b.L.sort((p,q)=>MON[p.id].r-MON[q.id].r||(p.id<q.id?-1:1));
+ for(const[l,t,w,when,L]of ADD){const b={id:l+(B.filter(b=>b.land===l).length+1),land:l,t,w,when,set:22,L:L.map(id=>({id,hint:MON[id].r>=7?1:0}))};B.splice(B.findLastIndex(q=>q.land===l)+1,0,b)}return BK=B}
 export const book=id=>books().find(b=>b.id===id);
 export const shelfOf=l=>books().filter(b=>b.land===l);
 // その記録で、もう棚にある本か

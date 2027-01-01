@@ -40,14 +40,17 @@ export function scoutParts(P,T,o={}){const R=scoutRate(P,T,o),A=scoutRate(P,T,{.
 const GROUP=/^(火|水|地|風|光|闇|[a-z]+?)(\d?)$/;
 export const fits=(r,m)=>{const[,g,n]=r.match(GROUP),c=MON[m.id];return(c.a===g||c.kind===g)&&(!n||c.r>=+n)};
 const RECS=MONS.filter(m=>m.rec);
+// あとの弾で足した子。前からいる子どうしの配合の候補は変えず、決まりの子だけが1つ増える
+export const isNew=m=>+m.sh>=22;
 const byKE={};for(const m of MONS)if(m.hab&&!m.sp1&&m.r<6)(byKE[m.kind+m.a]??=[]).push(m);
 // 2体から生まれる候補。いちばん先が特別な子。どの2体でも、かならず2つ以上ある
-export function births(a,b,S){const o=[],put=(id,t)=>{if(!o.some(q=>q.id===id))o.push({id,t})},A=MON[a.id],B=MON[b.id];
- for(const m of RECS){const[r0,r1]=m.rec;if((a.id===r0&&fits(r1,b))||(b.id===r0&&fits(r1,a))){if(m.god&&!(S?.clear))continue;put(m.id,'rec')}}
+export function births(a,b,S){const o=[],nr=[],put=(id,t)=>{if(!o.some(q=>q.id===id))o.push({id,t})},A=MON[a.id],B=MON[b.id];
+ for(const m of RECS){const[r0,r1]=m.rec;if((a.id===r0&&fits(r1,b))||(b.id===r0&&fits(r1,a))){if(m.god&&!(S?.clear))continue;isNew(m)?nr.push({id:m.id,t:'rec'}):put(m.id,'rec')}}
+ const nx=isNew(A)||isNew(B),okm=m=>nx||!isNew(m),k0=o.length;
  // 体は片方、属性はもう片方から
- const top=Math.min(5,Math.max(A.r,B.r)+(Math.min(a.lv,b.lv)>=20?1:0));for(const[p,q]of[[A,B],[B,A]]){const L=(byKE[p.kind+q.a]||[]).filter(m=>m.r<=top&&m.id!==A.id&&m.id!==B.id).sort((x,y)=>y.r-x.r||(x.id<y.id?-1:1));if(L[0])put(L[0].id,'mix')}
+ const top=Math.min(5,Math.max(A.r,B.r)+(Math.min(a.lv,b.lv)>=20?1:0));for(const[p,q]of[[A,B],[B,A]]){const L=(byKE[p.kind+q.a]||[]).filter(m=>okm(m)&&m.r<=top&&m.id!==A.id&&m.id!==B.id).sort((x,y)=>y.r-x.r||(x.id<y.id?-1:1));if(L[0])put(L[0].id,'mix')}
  if(!A.god||S?.clear)put(A.id,'same');if(!B.god||S?.clear)put(B.id,'same');
- if(o.length<2){const L=MONS.filter(m=>m.hab&&!m.sp1&&m.r<=top&&m.kind===A.kind&&m.id!==A.id&&m.id!==B.id).sort((x,y)=>y.r-x.r||(x.id<y.id?-1:1));if(L[0])put(L[0].id,'mix')}return o.slice(0,6)}
+ if(o.length<2){const L=MONS.filter(m=>okm(m)&&m.hab&&!m.sp1&&m.r<=top&&m.kind===A.kind&&m.id!==A.id&&m.id!==B.id).sort((x,y)=>y.r-x.r||(x.id<y.id?-1:1));if(L[0])put(L[0].id,'mix')}const q=o.slice(0,6).filter(z=>!nr.some(r=>r.id===z.id));q.splice(Math.min(k0,6),0,...nr);return q}
 export const BREEDLV=10;
 export const canBreed=(a,b)=>a&&b&&a.u!==b.u&&!a.lock&&!b.lock&&a.lv>=BREEDLV&&b.lv>=BREEDLV;
 export function child(a,b,id){const gen=Math.max(a.gen,b.gen)+1,lv=Math.max(1,Math.floor((a.lv+b.lv)/4)),up=Math.min(120,Math.round((a.up+b.up)/2+Math.abs(a.up-b.up)*.3+3+(a.lv+b.lv)/22)),cap=Math.min(99,Math.max(a.cap,b.cap)+8);
