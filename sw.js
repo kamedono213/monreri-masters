@@ -1,5 +1,5 @@
 // ページと js は必ずネットの新しい物を先に見る。ネットが無い時だけ控えを使う。絵は ?v=(中身の番号)までが同じ控えだけをすぐ出す。番号が変わったら新しい物を取り、古い控えは消す。音楽はさわらない
-const C='monreri-masters-1',html=r=>(r.headers.get('content-type')||'').includes('text/html');
+const C='monreri-masters-2',html=r=>(r.headers.get('content-type')||'').includes('text/html');
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.add(new Request('./',{cache:'reload'}))).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('monreri-masters-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/bgm/')||q.headers.has('range')||u.searchParams.has('n')&&!u.searchParams.has('v'))return;
